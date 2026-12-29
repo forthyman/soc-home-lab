@@ -10,9 +10,9 @@ The network is designed with **security-first segmentation** from the ground up.
 
 | VLAN | ID | Subnet | Purpose | VPN | Access |
 |------|----|--------|---------|-----|--------|
-| SOC | 88 | 192.168.88.0/24 | Security lab — Ubuntu, VMs | WireGuard VPS | ↔ AI |
-| AI | 20 | 192.168.20.0/24 | macOS — AI tools, study, LinkedIn | Mullvad | ↔ SOC |
-| HOME | 10 | 192.168.10.0/24 | Personal devices | Mullvad | Fully isolated |
+| SOC | 88 | 192.168.88.0/24 | Security lab — Ubuntu, VMs | VPN | ↔ 20 |
+| 20 | 20 | 192.168.20.0/24 | macOS — AI tools, study,  | VPN | ↔ SOC |
+| 10 | 10 | 192.168.10.0/24 | Personal devices | VPN | Fully isolated |
 
 ---
 
@@ -21,25 +21,25 @@ The network is designed with **security-first segmentation** from the ground up.
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                  MikroTik Chateau LTE6 ax                    │
-│                     RouterOS 7.19.6                          │
+│                                             │
 │                                                              │
 │  ┌──────────────┐   ┌──────────────┐   ┌──────────────┐    │
-│  │  VLAN SOC    │   │   VLAN AI    │   │  VLAN HOME   │    │
+│  │  VLAN SOC    │   │   VLAN 20   │   │    VLAN 10  │    │
 │  │ .88.0/24     │   │  .20.0/24    │   │  .10.0/24    │    │
 │  │              │   │              │   │              │    │
 │  │ Ubuntu Host  │   │ macOS Host   │   │  Personal    │    │
 │  │  ├ Splunk    │   │  ├ AI Tools  │   │  Devices     │    │
 │  │  ├ Win11 VM  │   │  ├ CompTIA   │   │              │    │
-│  │  └ Kali VM   │   │  └ LinkedIn  │   │              │    │
+│  │  └ Kali VM   │   │  └  │   │              │    │
 │  └──────┬───────┘   └──────┬───────┘   └──────┬───────┘    │
 │         │    ↔ allowed ↔   │           blocked │            │
 │         ▼                  ▼                   ▼            │
-│    WireGuard VPS      Mullvad VPN         Mullvad VPN       │
+│        VPN               VPN                 VPN       │
 └─────────────────────────────────────────────────────────────┘
          │                  │                   │
          ▼                  ▼                   ▼
       Internet           Internet            Internet
-   (VPS IP exit)    (Mullvad IP exit)   (Mullvad IP exit)
+   (VPN IP exit)    (VPN IP exit)        (VPN IP exit)
 ```
 
 ---
@@ -48,17 +48,17 @@ The network is designed with **security-first segmentation** from the ground up.
 
 ### Why three VLANs?
 - **Blast radius reduction** — if Kali VM is misconfigured and attacks escape, they hit only the SOC VLAN
-- **Traffic isolation** — AI research traffic (ChatGPT, LinkedIn, GitHub) never mixes with attack simulation traffic
-- **VPN separation** — SOC uses a personal VPS (full control, logging capability), AI/HOME use Mullvad (privacy-focused)
+- **Traffic isolation** — 20 research traffic (ChatGPT, GitHub) never mixes with attack simulation traffic
+- **VPN separation** — SOC uses a personal VPN (full control, logging capability), 20/10 use VPN (privacy-focused)
 
-### Why WireGuard for SOC, Mullvad for AI/HOME?
-- SOC VLAN uses a self-hosted VPS — full visibility into tunnel traffic, no third-party logging
-- AI and HOME VLANs use Mullvad — zero-log provider, appropriate for personal/research traffic
+### Why VPN for SOC, VPN for 20/10?
+- SOC VLAN uses a self-hosted VPN — full visibility into tunnel traffic, no third-party logging
+- 20 and 10 VLANs use VPN — zero-log provider, appropriate for personal/research traffic
 - Different threat models require different solutions
 
-### Why SOC ↔ AI communication is allowed?
+### Why SOC ↔ 20 communication is allowed?
 - Allows monitoring of AI VLAN from SOC (future use case)
-- macOS on AI VLAN can send files/screenshots to SOC via Telegram (operational workflow)
+- macOS on 20 VLAN can send files/screenshots to SOC via Telegram (operational workflow)
 - HOME remains fully isolated — no exceptions
 
 ### Kill Switch implementation
