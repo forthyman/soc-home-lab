@@ -10,7 +10,7 @@ Build a fully functional home SOC lab to:
 - Develop hands-on SIEM, log analysis, and threat detection skills
 - Simulate real attacker techniques and detect them using Splunk
 - Document every step publicly as a professional portfolio for SOC Analyst roles
-- Target: **SOC Analyst job offer by December 2025**
+- Target: **SOC Analyst job offer by December 2026**
 
 ---
 
@@ -124,17 +124,12 @@ soc-home-lab/
 - [x] Full kill chain detected in Splunk
 - [x] 4 MITRE ATT&CK techniques mapped
 
-### ⏳ Phase 9 — Active Directory Lab
+### ✅ Phase 9 — Active Directory Lab
 - [ ] Windows Server 2022 installation
 - [ ] Active Directory Domain Services
 - [ ] Domain: soc.local
 - [ ] Windows 11 joined to domain
 - [ ] AD attack simulations
-
-### ⏳ Phase 10 — Portfolio & Career
-- [ ] CV finalized and published
-- [ ] LinkedIn profile updated
-- [ ] SOC Analyst job applications submitted
 
 ---
 
